@@ -1,0 +1,171 @@
+import * as THREE from 'three';
+
+export const TWO_PI = Math.PI * 2;
+
+// Scene units are stylized. Within the solar system: Earth's orbit = 60 units.
+// Orbital *periods* are true ratios; distances and body sizes are compressed
+// so everything stays visible. Galactic/extragalactic scales are compressed
+// further and flagged as such in the UI.
+
+export const PLANETS = [
+  { name: 'Mercury', color: 0x9c8e82, radius: 0.55, orbit: 25,  period: 0.2408, bands: null },
+  { name: 'Venus',   color: 0xe6c98a, radius: 1.05, orbit: 40,  period: 0.6152, bands: ['#e6c98a', '#d9b978', '#efd9a4'] },
+  { name: 'Earth',   color: 0x4d86f0, radius: 1.15, orbit: 60,  period: 1.0,    earth: true },
+  { name: 'Mars',    color: 0xd1683f, radius: 0.8,  orbit: 78,  period: 1.8809, caps: true },
+  { name: 'Jupiter', color: 0xd8b48a, radius: 3.1,  orbit: 128, period: 11.862, bands: ['#d8b48a', '#c49a72', '#e8d2b0', '#b98a63', '#dfc09a'] },
+  { name: 'Saturn',  color: 0xe8d29b, radius: 2.7,  orbit: 172, period: 29.457, bands: ['#e8d29b', '#dcc48a', '#f0e0b4'], ring: [3.7, 6.0] },
+  { name: 'Uranus',  color: 0x9fd6e2, radius: 1.9,  orbit: 216, period: 84.02,  bands: ['#9fd6e2', '#8fc8d8'] },
+  { name: 'Neptune', color: 0x4f7bd9, radius: 1.85, orbit: 258, period: 164.8,  bands: ['#4f7bd9', '#3f68c4', '#6a92e4'] },
+];
+
+export const MOON = { radius: 0.32, orbit: 7, period: 27.322 / 365.25, incline: 5.1 };
+export const SUN = { radius: 5 };
+
+// Sun's orbit around the galactic center. Real period ≈ 230 Myr; the sim uses a
+// compressed "visualization period" so the helical motion of the planets is
+// visible at human-friendly timescales (documented in the stage 4 caveat).
+export const GALAXY = {
+  sunR: 1300,             // scene units (≈ 26,000 ly at 20 ly/unit)
+  vizPeriodYears: 6000,   // compressed from ~230,000,000 years
+  radius: 2600,
+};
+
+// Local Group, stage 5. 1 Mly = 50,000 scene units.
+export const LG = {
+  MLY: 50000,
+  andromedaDir: new THREE.Vector3(0.72, 0.3, -0.62).normalize(),
+  d0: 2.5,                 // Mly, current MW–Andromeda separation
+  vApproach: 0.000112,     // Mly/Myr  (~110 km/s)
+  aApproach: 9.85e-8,      // Mly/Myr² (tuned so merger lands at ~4.5 Gyr)
+  mergeT: 4500,            // Myr
+  driftDir: new THREE.Vector3(-0.55, -0.18, -0.81).normalize(),
+  vDrift: 0.000614,        // Mly/Myr  (~600 km/s relative to the CMB)
+  pathEnd: 6500,           // Myr, how far the trajectory lines extend
+};
+
+const HOUR = 1 / (24 * 365.25);
+const DAY = 1 / 365.25;
+
+export const STAGES = [
+  {
+    key: 'moon',
+    short: 'Moon ⟲ Earth',
+    kicker: 'Stage 1 of 5 · relative to Earth',
+    title: 'The Moon orbits Earth',
+    body: 'The Moon circles Earth once every 27.3 days while Earth spins daily beneath it. Sunlight from the distant Sun carves both into phases. In this frame Earth feels like the still center of everything — hold that thought.',
+    facts: [
+      'Sidereal orbital period: 27.3 days',
+      'Average distance: 384,400 km — about 30 Earth-diameters',
+      'Tidally locked: the same face always points at Earth',
+      'The Moon drifts away from Earth ~3.8 cm every year',
+    ],
+    caveat: 'Sizes and distances are compressed for visibility — at true scale the Moon would be a speck 30 Earth-widths away.',
+    anchor: 'earth',
+    camera: { dist: 26, polar: 65, azim: 40, min: 4, max: 400 },
+    clock: 'years',
+    time: { min: HOUR, max: 6 * DAY, def: 12 * HOUR },
+  },
+  {
+    key: 'earth-sun',
+    short: 'Earth ⟲ Sun',
+    kicker: 'Stage 2 of 5 · relative to the Sun',
+    title: 'Earth orbits the Sun',
+    body: 'Step back, and the “still” Earth of stage 1 is sweeping through space at 30 km/s, dragging the Moon along with it. One full lap — 940 million km — takes a year.',
+    facts: [
+      'Orbital speed: 29.8 km/s (107,000 km/h)',
+      'Distance to the Sun: 1 AU = 149.6 million km',
+      'One orbit = 365.25 days; the tilt of 23.4° gives us seasons',
+      'The Moon\'s path around the Sun is always convex — it never loops backward',
+    ],
+    caveat: 'The Sun and Earth are enlarged and the orbit compressed — the real Sun would be a small bright disk from here.',
+    anchor: 'sun',
+    camera: { dist: 175, polar: 50, azim: 60, min: 30, max: 2000 },
+    clock: 'years',
+    time: { min: DAY, max: 60 * DAY, def: 8 * DAY },
+  },
+  {
+    key: 'solar-system',
+    short: 'Solar System',
+    kicker: 'Stage 3 of 5 · relative to the Sun',
+    title: 'The heliocentric solar system',
+    body: 'All eight planets wheel around the Sun in the same flat disk, a relic of the spinning nebula they condensed from. The Sun sits motionless at the center — but only because we chose it as our reference frame.',
+    facts: [
+      'Orbital periods run from 88 days (Mercury) to 165 years (Neptune)',
+      'Periods in this sim are true to scale — watch Mercury lap everyone',
+      'Jupiter holds more mass than all other planets combined',
+      'Everything orbits counterclockwise seen from above Earth\'s north pole',
+    ],
+    caveat: 'Orbital spacing is compressed (Neptune is really 30× farther out than Earth); the relative periods are accurate.',
+    anchor: 'sun',
+    // aligned near the ecliptic pole (the solar disk is tilted ~60° to the galactic plane)
+    camera: { dist: 680, polar: 40, azim: -10, min: 60, max: 5000 },
+    clock: 'years',
+    time: { min: 10 * DAY, max: 2, def: 0.25 },
+  },
+  {
+    key: 'galaxy',
+    short: 'Sun ⟲ Galaxy',
+    kicker: 'Stage 4 of 5 · relative to the Milky Way',
+    title: 'The Sun orbits the Milky Way',
+    body: 'The Sun is not still either. It races around the galactic center at ~230 km/s, 26,000 light-years out, and the planets spiral along behind it like streamers — “following” the Sun through the galaxy. One lap is a galactic year.',
+    facts: [
+      'Galactic orbital speed: ~230 km/s',
+      'One galactic year ≈ 230 million Earth years',
+      'The Sun has completed roughly 20 laps since it formed',
+      'The solar system bobs up and down through the galactic disk as it goes',
+    ],
+    caveat: 'The Sun\'s galactic motion is sped up ~40,000× relative to the planets so the helix is visible — the real spiral is far more stretched. Past ~150 yr/s the planets blur into the Sun\'s point of light.',
+    anchor: 'sun',
+    camera: { dist: 24, polar: 75, azim: 90, min: 2, max: 3200 },
+    clock: 'years',
+    time: { min: 0.5, max: 500, def: 4 },
+  },
+  {
+    key: 'local-group',
+    short: 'Galaxy ⟲ …?',
+    kicker: 'Stage 5 of 5 · relative to the cosmic microwave background',
+    title: 'The Milky Way is moving too',
+    body: 'Zoom all the way out and the galaxy itself is falling through space. Andromeda approaches at 110 km/s — in ~4.5 billion years the two merge into “Milkomeda.” Meanwhile the whole Local Group streams at ~600 km/s toward the Great Attractor. Relative to what? Only the afterglow of the Big Bang itself. There is no absolute rest — every “still” is a choice.',
+    facts: [
+      'Andromeda: 2.5 million ly away, closing at ~110 km/s',
+      'Milky Way–Andromeda merger: ~4–5 billion years from now (extrapolated)',
+      'Local Group velocity vs. the CMB: ~620 km/s toward the Great Attractor / Shapley',
+      'Beyond that, cosmic expansion makes “velocity” itself frame-dependent',
+    ],
+    caveat: 'Trajectories here are extrapolations from measured velocities — long-horizon paths are approximate. The Great Attractor is really ~200 Mly away; its direction is right, its distance is not to scale.',
+    anchor: 'lgCenter',
+    camera: { dist: 260000, polar: 62, azim: 25, min: 30000, max: 2200000 },
+    clock: 'myr',
+    time: { min: 2, max: 500, def: 40 },  // Myr per second
+  },
+];
+
+// Per-stage target opacities for each fade group, indexed [stage0..stage4].
+export const FADES = {
+  moon:        [1, 1, 0.55, 0, 0],
+  moonOrbit:   [1, 0.3, 0, 0, 0],
+  earthOrbit:  [0, 1, 1, 0, 0],
+  otherOrbits: [0, 0.08, 1, 0, 0],
+  planets:     [1, 1, 1, 1, 0],
+  sun:         [1, 1, 1, 1, 0],
+  galaxy:      [0, 0, 0, 1, 1],
+  galOrbit:    [0, 0, 0, 0.5, 0],
+  helix:       [0, 0, 0, 1, 0],
+  localGroup:  [0, 0, 0, 0, 1],
+};
+
+export const LABEL_FADES = {
+  earth:      [1, 1, 1, 0, 0],
+  moon:       [1, 0.6, 0, 0, 0],
+  sun:        [0, 1, 1, 1, 0],
+  planets:    [0, 0, 1, 0, 0],
+  galCenter:  [0, 0, 0, 1, 0],
+  localGroup: [0, 0, 0, 0, 1],
+};
+
+// The solar system shrinks in the galactic stages so planet orbits read as a
+// tight helix around the Sun's galactic path; body meshes get compensating
+// upscales so they stay visible.
+export const SOLAR_SCALE = [1, 1, 1, 0.02, 0.02];
+export const MESH_COMP  = [1, 1, 1, 4, 4];
+export const SUN_COMP   = [1, 1, 1, 8, 8];
