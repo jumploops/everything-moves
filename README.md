@@ -3,6 +3,8 @@
 An educational WebGL (Three.js) simulation making one point viscerally clear:
 **nothing in the universe stands still — "still" is just a choice of reference frame.**
 
+![Stage 4: the planets trace helices behind the Sun as it orbits the Milky Way](docs/stage4-helix.png)
+
 Users step outward through six nested reference frames, each with its own
 timescale slider, with smooth animated camera transitions between them:
 
@@ -25,6 +27,19 @@ npm run build   # production build in dist/
 
 Controls: drag to orbit, scroll to zoom, `←`/`→` to change stage, `space` to pause.
 Each stage remembers its own slider setting (logarithmic range).
+
+## Deploy (Cloudflare Workers)
+
+The site ships as a static-assets-only Worker (`wrangler.jsonc` points at `dist/`,
+no worker script needed):
+
+```bash
+npx wrangler login   # once
+npm run deploy       # builds and deploys to <name>.<subdomain>.workers.dev
+```
+
+Add a custom domain later via the Cloudflare dashboard (Workers → Settings →
+Domains & Routes), or set `routes` in `wrangler.jsonc`.
 
 ## What's real and what's stylized
 
@@ -66,4 +81,8 @@ Each stage remembers its own slider setting (logarithmic range).
 - `src/ui.js` — stage stepper, log sliders, formatted readouts.
 - `src/textures.js` — procedural canvas textures (planets, glows, Saturn's ring).
 
-No assets, no network calls — everything is generated at load.
+No external assets, no network calls — everything is generated at load.
+
+## Credits
+
+Created by [jumploops](https://x.com/jumploops) with [Fable 5](https://www.anthropic.com/news/claude-fable-5-mythos-5).
