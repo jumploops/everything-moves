@@ -21,23 +21,42 @@ export function sunGalacticPos(tYears, out) {
   return out.set(Math.cos(a) * GALAXY.sunR, 0, Math.sin(a) * GALAXY.sunR);
 }
 
-// Stage-5 kinematics, all in Mly / Myr, converted to scene units on output.
+// Stage-6 kinematics, all in Mly / Myr, converted to scene units on output.
+// Median-model separation: accelerating infall to a grazing pass at passT,
+// one bounced apocenter, then merger at mergeT.
+const A_INFALL = (LG.d0 - LG.passD - LG.vApproach * LG.passT) / (LG.passT * LG.passT);
 function lgSeparation(tMyr) {
-  return Math.max(0, LG.d0 - LG.vApproach * tMyr - LG.aApproach * tMyr * tMyr);
+  if (tMyr <= LG.passT) {
+    return Math.max(LG.passD, LG.d0 - LG.vApproach * tMyr - A_INFALL * tMyr * tMyr);
+  }
+  if (tMyr >= LG.mergeT) return 0;
+  const s = (tMyr - LG.passT) / (LG.mergeT - LG.passT);
+  return (LG.passD + 0.5 * Math.sin(Math.PI * s)) * Math.pow(1 - s, 0.8);
+}
+// The alternative current data can't exclude: after the close pass, the
+// galaxies separate again instead of falling back.
+function lgSeparationMiss(tMyr) {
+  if (tMyr <= LG.passT) return lgSeparation(tMyr);
+  return LG.passD + LG.missRate * (tMyr - LG.passT);
+}
+function lgPos(tMyr, sep, side, out) {
+  const closed = (LG.d0 - sep) / 2;
+  return out
+    .copy(LG.driftDir).multiplyScalar(LG.vDrift * tMyr)
+    .addScaledVector(LG.andromedaDir, side ? LG.d0 - closed : closed)
+    .multiplyScalar(LG.MLY);
 }
 export function milkyWayPos(tMyr, out) {
-  const closed = (LG.d0 - lgSeparation(tMyr)) / 2;
-  return out
-    .copy(LG.driftDir).multiplyScalar(LG.vDrift * tMyr)
-    .addScaledVector(LG.andromedaDir, closed)
-    .multiplyScalar(LG.MLY);
+  return lgPos(tMyr, lgSeparation(tMyr), 0, out);
 }
 export function andromedaPos(tMyr, out) {
-  const closed = (LG.d0 - lgSeparation(tMyr)) / 2;
-  return out
-    .copy(LG.driftDir).multiplyScalar(LG.vDrift * tMyr)
-    .addScaledVector(LG.andromedaDir, LG.d0 - closed)
-    .multiplyScalar(LG.MLY);
+  return lgPos(tMyr, lgSeparation(tMyr), 1, out);
+}
+export function milkyWayMissPos(tMyr, out) {
+  return lgPos(tMyr, lgSeparationMiss(tMyr), 0, out);
+}
+export function andromedaMissPos(tMyr, out) {
+  return lgPos(tMyr, lgSeparationMiss(tMyr), 1, out);
 }
 
 function circleLine(radius, color, opacity, segments = 160) {
@@ -444,11 +463,11 @@ export class Universe {
     this.milkyWay.add(mwGlow);
 
     // trajectory lines (closed-form, computed once)
-    const mkPath = (fn, color) => {
+    const mkPath = (fn, color, t0 = 0, t1 = LG.pathEnd, opacity = 0.5) => {
       const N = 260;
       const pos = new Float32Array(N * 3);
       for (let i = 0; i < N; i++) {
-        fn((i / (N - 1)) * LG.pathEnd, _v);
+        fn(t0 + (i / (N - 1)) * (t1 - t0), _v);
         pos.set([_v.x, _v.y, _v.z], i * 3);
       }
       const geo = new THREE.BufferGeometry();
@@ -458,7 +477,7 @@ export class Universe {
         new THREE.LineDashedMaterial({
           color,
           transparent: true,
-          opacity: 0.5,
+          opacity,
           dashSize: 3600,
           gapSize: 2400,
           depthWrite: false,
@@ -470,8 +489,16 @@ export class Universe {
       scene.add(line);
       return line;
     };
+    // median model: infall, grazing pass, merger
     mkPath(milkyWayPos, 0x9cb7ff);
     mkPath(andromedaPos, 0xffd9a0);
+    // the unsettled alternative — a near-miss fork branching at the close pass
+    mkPath(milkyWayMissPos, 0x9cb7ff, LG.passT, LG.pathEnd, 0.18);
+    mkPath(andromedaMissPos, 0xffd9a0, LG.passT, LG.pathEnd, 0.18);
+    const forkTag = new THREE.Object3D();
+    andromedaMissPos(LG.pathEnd, forkTag.position);
+    scene.add(forkTag);
+    this._label('localGroup', '…or a near-miss? — not yet ruled out', forkTag, 20000);
 
     // Great Attractor marker — direction is real, distance very compressed.
     const gaDist = 18 * LG.MLY;
@@ -615,8 +642,9 @@ export class Universe {
     const merged = tMyr >= LG.mergeT;
     if (merged !== this.merged) {
       this.merged = merged;
-      this.mwLabel.el.textContent = merged ? 'MILKOMEDA (merged — extrapolated)' : 'MILKY WAY';
-      this.andLabel.el.style.display = merged ? 'none' : '';
+      this.mwLabel.el.textContent = merged ? 'MILKOMEDA — one possible future' : 'MILKY WAY';
+      // CSS2DRenderer rewrites style.display each frame; visibility survives
+      this.andLabel.el.style.visibility = merged ? 'hidden' : '';
     }
   }
 }

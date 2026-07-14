@@ -39,17 +39,23 @@ export const GALAXY = {
   radius: 2600,
 };
 
-// Local Group, stage 5. 1 Mly = 50,000 scene units.
+// Local Group, stage 6. 1 Mly = 50,000 scene units.
+// The MW–Andromeda outcome is genuinely unsettled (see the stage copy): the
+// animated trajectory follows the latest median model — close passage near
+// 4.2 Gyr, one bounced apocenter, merger near 6.5 Gyr — while a fainter fork
+// shows the near-miss alternative current measurements can't exclude.
 export const LG = {
   MLY: 50000,
   andromedaDir: new THREE.Vector3(0.72, 0.3, -0.62).normalize(),
   d0: 2.5,                 // Mly, current MW–Andromeda separation
   vApproach: 0.000112,     // Mly/Myr  (~110 km/s)
-  aApproach: 9.85e-8,      // Mly/Myr² (tuned so merger lands at ~4.5 Gyr)
-  mergeT: 4500,            // Myr
+  passT: 4200,             // Myr, first close passage (median model)
+  passD: 0.06,             // Mly, grazing pericenter separation
+  mergeT: 6500,            // Myr, median merger time in the 2026 analysis
+  missRate: 0.00025,       // Mly/Myr, how fast the near-miss fork separates
   driftDir: new THREE.Vector3(-0.55, -0.18, -0.81).normalize(),
   vDrift: 0.000614,        // Mly/Myr  (~600 km/s relative to the CMB)
-  pathEnd: 6500,           // Myr, how far the trajectory lines extend
+  pathEnd: 8000,           // Myr, how far the trajectory lines extend
 };
 
 const HOUR = 1 / (24 * 365.25);
@@ -152,18 +158,18 @@ export const STAGES = [
     short: 'Galaxy ⟲ …?',
     kicker: 'Stage 6 of 6 · relative to the cosmic microwave background',
     title: 'The Milky Way is moving too',
-    body: 'Zoom all the way out and the galaxy itself is falling through space. Andromeda approaches at 110 km/s — in ~4.5 billion years the two merge into “Milkomeda.” Meanwhile the whole Local Group streams at ~600 km/s toward the Great Attractor. Relative to what? Only the afterglow of the Big Bang itself. There is no absolute rest — every “still” is a choice.',
+    body: 'Zoom all the way out and the galaxy itself is falling through space. Andromeda is unquestionably approaching at ~110 km/s — but whether the encounter ends in a merger is genuinely unsettled: the newest models say “more likely than not,” not “inevitable.” The bright path is one possible future; the faint fork is the near-miss the data can\'t yet rule out. Meanwhile the whole Local Group streams at ~600 km/s toward the Great Attractor, relative to the afterglow of the Big Bang itself. There is no absolute rest — every “still,” and every forecast, is a choice of frame and a work in progress.',
     facts: [
       'Andromeda: 2.5 million ly away, closing at ~110 km/s',
-      'Milky Way–Andromeda merger: ~4–5 billion years from now (extrapolated)',
+      'Merger forecasts have swung: near-certain by ~6 Gyr (2012, Hubble) → ~50–50 within 10 Gyr (2025, +Gaia, M33 & LMC) → ~90%, median ~6.5 Gyr (2026) — still inconclusive',
+      'The decisive unknown is Andromeda\'s sideways drift: a few microarcseconds per year — the apparent size of a coin on the Moon',
       'Local Group velocity vs. the CMB: ~620 km/s toward the Great Attractor / Shapley',
-      'Beyond that, cosmic expansion makes “velocity” itself frame-dependent',
     ],
-    caveat: 'Trajectories here are extrapolations from measured velocities — long-horizon paths are approximate. The Great Attractor is really ~200 Mly away; its direction is right, its distance is not to scale.',
+    caveat: 'The animated trajectory follows the latest median model — a grazing pass near 4.2 Gyr, then a merger near 6.5 Gyr. The fainter fork shows the not-yet-excluded near-miss. The Great Attractor\'s direction is right; its distance is not to scale.',
     anchor: 'lgCenter',
     camera: { dist: 260000, polar: 62, azim: 25, min: 30000, max: 2200000 },
     clock: 'myr',
-    time: { min: 2, max: 500, def: 40 },  // Myr per second
+    time: { min: 2, max: 500, def: 60 },  // Myr per second
   },
 ];
 

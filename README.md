@@ -13,7 +13,7 @@ timescale slider, with smooth animated camera transitions between them:
 | 3 | Sun | All eight planets, periods in true ratio | 3 months/sec |
 | 4 | Milky Way | The Sun orbits the galactic center; planets trace helices behind it | 4 years/sec |
 | 5 | Local Group | The whole Milky Way spins (~230 Myr/rev) while drifting along its trajectory; a spark marks the Sun's place | 20 Myr/sec |
-| 6 | CMB | Milky Way + Andromeda fall toward each other (merger ~4.5 Gyr) while the Local Group streams toward the Great Attractor | 40 Myr/sec |
+| 6 | CMB | Milky Way + Andromeda fall together — grazing pass ~4.2 Gyr, merger ~6.5 Gyr under the latest median model, with a fainter near-miss fork the data can't yet exclude — while the Local Group streams toward the Great Attractor | 60 Myr/sec |
 
 ## Run it
 
@@ -30,8 +30,14 @@ Each stage remembers its own slider setting (logarithmic range).
 
 - **Real:** all orbital *periods* within the solar system (true ratios), the Moon's
   sidereal month, axial tilts, tidal locking, the direction conventions, the
-  galactic-year concept, Andromeda's approach speed and merger epoch (extrapolated),
-  the Local Group's ~600 km/s motion relative to the CMB.
+  galactic-year concept, Andromeda's approach speed, the Local Group's ~600 km/s
+  motion relative to the CMB.
+- **Unsettled (and presented as such):** whether the Milky Way–Andromeda encounter
+  ends in a merger. Forecasts have swung from near-certain (2012 Hubble analysis)
+  to ~50–50 within 10 Gyr (2025, adding Gaia, M33 and the LMC) to ~90% with a
+  median of ~6.5 Gyr (2026) — hinging on Andromeda's transverse motion, which must
+  be measured to a few microarcseconds/year. Stage 6 animates the median-model
+  future and draws a fainter "near-miss" fork branching at the close passage.
 - **Stylized (and flagged in the per-stage caveats):** body sizes and orbital
   spacing are compressed for visibility; the Sun's galactic period is compressed
   ~40,000× relative to the planet orbits so the helical motion is visible at
