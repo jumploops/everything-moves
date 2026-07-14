@@ -5,6 +5,7 @@ import { glowTexture, starTexture, planetTexture, ringTexture } from './textures
 
 const _v = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
+const _up = new THREE.Vector3(0, 1, 0);
 
 export function orbitPos(radius, periodYears, tYears, phase, out) {
   const a = phase + (TWO_PI * tYears) / periodYears;
@@ -241,6 +242,22 @@ export class Universe {
     const gc = new THREE.Object3D();
     this.milkyWay.add(gc);
     this._label('galCenter', 'Galactic center · Sgr A*', gc, 120);
+    this.anchors.mwCenter = this.milkyWay;
+
+    // "you are here" marker for the whole-galaxy stage
+    this.sunSpark = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTexture('255,224,170'),
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    this.sunSpark.scale.setScalar(260);
+    this._reg('sunSpark', this.sunSpark);
+    this.milkyWay.add(this.sunSpark);
+    this._label('sunSpark', 'Sun — you are here', this.sunSpark, 180);
     const mwTag = new THREE.Object3D();
     mwTag.position.set(0, 900, 0);
     this.milkyWay.add(mwTag);
@@ -378,9 +395,12 @@ export class Universe {
       armColor: 0xb9c8ff,
       size: 7,
     });
-    andPoints.rotation.set(0.9, 0.4, 0.3);
+    const andTilt = new THREE.Group();
+    andTilt.rotation.set(0.9, 0.4, 0.3);
+    andTilt.add(andPoints);
+    this.andPoints = andPoints;
     this._reg('localGroup', andPoints);
-    this.andromeda.add(andPoints);
+    this.andromeda.add(andTilt);
     const andGlow = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: glowTexture('255,228,200'),
@@ -437,7 +457,7 @@ export class Universe {
       );
       line.computeLineDistances();
       line.frustumCulled = false;
-      this._reg('localGroup', line);
+      this._reg('paths', line);
       scene.add(line);
       return line;
     };
@@ -477,7 +497,7 @@ export class Universe {
       );
       s.position.copy(_v.randomDirection().multiplyScalar(380000 + Math.random() * 850000));
       s.scale.setScalar(7000 + Math.random() * 20000);
-      this._reg('localGroup', s);
+      this._reg('distantGalaxies', s);
       scene.add(s);
     }
 
@@ -531,8 +551,15 @@ export class Universe {
     // tidally locked: same face toward Earth
     this.moonMesh.rotation.y = (TWO_PI * tYears) / MOON.period;
 
-    // slow differential spin so the disk feels alive in stage 4
-    this.galaxyPoints.rotation.y = (-TWO_PI * tYears * 0.7) / GALAXY.vizPeriodYears;
+    // disk spin: compressed-time term for stage 4, real ~230 Myr/rev term for
+    // the whole-galaxy and Local Group stages
+    this.galaxyPoints.rotation.y =
+      -TWO_PI * ((tYears * 0.7) / GALAXY.vizPeriodYears + tMyr / 230);
+    this.andPoints.rotation.y = (-TWO_PI * tMyr) / 250;
+    // the Sun co-rotates with the disk on the Myr clock (one lap ≈ one disk turn)
+    this.sunSpark.position
+      .copy(this.solar.position)
+      .applyAxisAngle(_up, (-TWO_PI * tMyr) / 230);
 
     // helix trails
     if (helixVisible) {

@@ -50,7 +50,7 @@ export const STAGES = [
   {
     key: 'moon',
     short: 'Moon ⟲ Earth',
-    kicker: 'Stage 1 of 5 · relative to Earth',
+    kicker: 'Stage 1 of 6 · relative to Earth',
     title: 'The Moon orbits Earth',
     body: 'The Moon circles Earth once every 27.3 days while Earth spins daily beneath it. Sunlight from the distant Sun carves both into phases. In this frame Earth feels like the still center of everything — hold that thought.',
     facts: [
@@ -68,7 +68,7 @@ export const STAGES = [
   {
     key: 'earth-sun',
     short: 'Earth ⟲ Sun',
-    kicker: 'Stage 2 of 5 · relative to the Sun',
+    kicker: 'Stage 2 of 6 · relative to the Sun',
     title: 'Earth orbits the Sun',
     body: 'Step back, and the “still” Earth of stage 1 is sweeping through space at 30 km/s, dragging the Moon along with it. One full lap — 940 million km — takes a year.',
     facts: [
@@ -79,14 +79,14 @@ export const STAGES = [
     ],
     caveat: 'The Sun and Earth are enlarged and the orbit compressed — the real Sun would be a small bright disk from here.',
     anchor: 'sun',
-    camera: { dist: 175, polar: 50, azim: 60, min: 30, max: 2000 },
+    camera: { dist: 175, polar: 50, azim: 55, min: 30, max: 2000 },
     clock: 'years',
     time: { min: DAY, max: 60 * DAY, def: 8 * DAY },
   },
   {
     key: 'solar-system',
     short: 'Solar System',
-    kicker: 'Stage 3 of 5 · relative to the Sun',
+    kicker: 'Stage 3 of 6 · relative to the Sun',
     title: 'The heliocentric solar system',
     body: 'All eight planets wheel around the Sun in the same flat disk, a relic of the spinning nebula they condensed from. The Sun sits motionless at the center — but only because we chose it as our reference frame.',
     facts: [
@@ -98,14 +98,14 @@ export const STAGES = [
     caveat: 'Orbital spacing is compressed (Neptune is really 30× farther out than Earth); the relative periods are accurate.',
     anchor: 'sun',
     // aligned near the ecliptic pole (the solar disk is tilted ~60° to the galactic plane)
-    camera: { dist: 680, polar: 40, azim: -10, min: 60, max: 5000 },
+    camera: { dist: 680, polar: 40, azim: 20, min: 60, max: 5000 },
     clock: 'years',
     time: { min: 10 * DAY, max: 2, def: 0.25 },
   },
   {
     key: 'galaxy',
     short: 'Sun ⟲ Galaxy',
-    kicker: 'Stage 4 of 5 · relative to the Milky Way',
+    kicker: 'Stage 4 of 6 · relative to the Milky Way',
     title: 'The Sun orbits the Milky Way',
     body: 'The Sun is not still either. It races around the galactic center at ~230 km/s, 26,000 light-years out, and the planets spiral along behind it like streamers — “following” the Sun through the galaxy. One lap is a galactic year.',
     facts: [
@@ -116,14 +116,32 @@ export const STAGES = [
     ],
     caveat: 'The Sun\'s galactic motion is sped up ~40,000× relative to the planets so the helix is visible — the real spiral is far more stretched. Past ~150 yr/s the planets blur into the Sun\'s point of light.',
     anchor: 'sun',
-    camera: { dist: 24, polar: 75, azim: 90, min: 2, max: 3200 },
+    camera: { dist: 24, polar: 75, azim: 60, min: 2, max: 3200 },
     clock: 'years',
     time: { min: 0.5, max: 500, def: 4 },
   },
   {
+    key: 'milky-way',
+    short: 'Milky Way',
+    kicker: 'Stage 5 of 6 · relative to the Local Group',
+    title: 'The Milky Way spins through space',
+    body: 'Step outside the galaxy, and the disk you were just riding through becomes a spinning wheel of several hundred billion stars — itself sliding through intergalactic space along the dashed path. The Sun is a single invisible spark on the marked ring, 26,000 light-years from the center.',
+    facts: [
+      'Over 100,000 light-years across; several hundred billion stars',
+      'The disk turns once every ~230 million years at the Sun\'s radius',
+      'The whole galaxy drifts at hundreds of km/s through the Local Group',
+      'Its dark-matter halo outweighs the visible disk several times over',
+    ],
+    caveat: 'The disk is shown rotating roughly rigidly — the real galaxy rotates differentially. Its drift path is an extrapolation from today\'s measured velocity.',
+    anchor: 'mwCenter',
+    camera: { dist: 8200, polar: 52, azim: 30, min: 1200, max: 60000 },
+    clock: 'myr',
+    time: { min: 1, max: 200, def: 20 },  // Myr per second
+  },
+  {
     key: 'local-group',
     short: 'Galaxy ⟲ …?',
-    kicker: 'Stage 5 of 5 · relative to the cosmic microwave background',
+    kicker: 'Stage 6 of 6 · relative to the cosmic microwave background',
     title: 'The Milky Way is moving too',
     body: 'Zoom all the way out and the galaxy itself is falling through space. Andromeda approaches at 110 km/s — in ~4.5 billion years the two merge into “Milkomeda.” Meanwhile the whole Local Group streams at ~600 km/s toward the Great Attractor. Relative to what? Only the afterglow of the Big Bang itself. There is no absolute rest — every “still” is a choice.',
     facts: [
@@ -140,32 +158,36 @@ export const STAGES = [
   },
 ];
 
-// Per-stage target opacities for each fade group, indexed [stage0..stage4].
+// Per-stage target opacities for each fade group, indexed [stage0..stage5].
 export const FADES = {
-  moon:        [1, 1, 0.55, 0, 0],
-  moonOrbit:   [1, 0.3, 0, 0, 0],
-  earthOrbit:  [0, 1, 1, 0, 0],
-  otherOrbits: [0, 0.08, 1, 0, 0],
-  planets:     [1, 1, 1, 1, 0],
-  sun:         [1, 1, 1, 1, 0],
-  galaxy:      [0, 0, 0, 1, 1],
-  galOrbit:    [0, 0, 0, 0.5, 0],
-  helix:       [0, 0, 0, 1, 0],
-  localGroup:  [0, 0, 0, 0, 1],
+  moon:            [1, 1, 0.55, 0, 0, 0],
+  moonOrbit:       [1, 0.3, 0, 0, 0, 0],
+  earthOrbit:      [0, 1, 1, 0, 0, 0],
+  otherOrbits:     [0, 0.08, 1, 0, 0, 0],
+  planets:         [1, 1, 1, 1, 0, 0],
+  sun:             [1, 1, 1, 1, 0, 0],
+  galaxy:          [0, 0, 0, 1, 1, 1],
+  galOrbit:        [0, 0, 0, 0.5, 0.25, 0],
+  helix:           [0, 0, 0, 1, 0, 0],
+  sunSpark:        [0, 0, 0, 0, 1, 0],
+  paths:           [0, 0, 0, 0, 0.8, 1],
+  distantGalaxies: [0, 0, 0, 0, 0.8, 1],
+  localGroup:      [0, 0, 0, 0, 0, 1],
 };
 
 export const LABEL_FADES = {
-  earth:      [1, 1, 1, 0, 0],
-  moon:       [1, 0.6, 0, 0, 0],
-  sun:        [0, 1, 1, 1, 0],
-  planets:    [0, 0, 1, 0, 0],
-  galCenter:  [0, 0, 0, 1, 0],
-  localGroup: [0, 0, 0, 0, 1],
+  earth:      [1, 1, 1, 0, 0, 0],
+  moon:       [1, 0.6, 0, 0, 0, 0],
+  sun:        [0, 1, 1, 1, 0, 0],
+  planets:    [0, 0, 1, 0, 0, 0],
+  galCenter:  [0, 0, 0, 1, 0.7, 0],
+  sunSpark:   [0, 0, 0, 0, 0.9, 0],
+  localGroup: [0, 0, 0, 0, 0, 1],
 };
 
 // The solar system shrinks in the galactic stages so planet orbits read as a
 // tight helix around the Sun's galactic path; body meshes get compensating
 // upscales so they stay visible.
-export const SOLAR_SCALE = [1, 1, 1, 0.02, 0.02];
-export const MESH_COMP  = [1, 1, 1, 4, 4];
-export const SUN_COMP   = [1, 1, 1, 8, 8];
+export const SOLAR_SCALE = [1, 1, 1, 0.02, 0.02, 0.02];
+export const MESH_COMP  = [1, 1, 1, 4, 4, 4];
+export const SUN_COMP   = [1, 1, 1, 8, 8, 8];

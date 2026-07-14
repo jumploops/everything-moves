@@ -91,9 +91,11 @@ function setStage(i, instant = false) {
   } else {
     const fromTarget = controls.target.clone();
     const fromOffset = camera.position.clone().sub(fromTarget);
+    // bigger zoom jumps get more time so the scene doesn't whip past
+    const zoomSpan = Math.abs(Math.log(toOffset.length() / Math.max(fromOffset.length(), 0.01)));
     state.transition = {
       t: 0,
-      dur: 3.2,
+      dur: THREE.MathUtils.clamp(2.6 + 0.4 * zoomSpan, 2.8, 5),
       fromTarget,
       fromDir: fromOffset.clone().normalize(),
       fromDist: Math.max(fromOffset.length(), 0.01),
@@ -136,6 +138,7 @@ const clock = new THREE.Clock();
 const _target = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 const _anchor = new THREE.Vector3();
+const _spread = new THREE.Vector3();
 
 const expLerp = (cur, target, k) => cur + (target - cur) * k;
 const logLerp = (cur, target, k) => Math.exp(expLerp(Math.log(cur), Math.log(target), k));
@@ -195,8 +198,18 @@ function frame() {
     tr.toObj.getWorldPosition(_anchor);
     _target.lerpVectors(tr.fromTarget, _anchor, p);
     _dir.lerpVectors(tr.fromDir, tr.toDir, p).normalize();
-    const dist = Math.exp(THREE.MathUtils.lerp(Math.log(tr.fromDist), Math.log(tr.toDist), p));
+    let dist = Math.exp(THREE.MathUtils.lerp(Math.log(tr.fromDist), Math.log(tr.toDist), p));
+    // Keep both anchors framed: the target sits on the line between them, so
+    // pulling back far enough that the farther one fits in the vertical FOV
+    // guarantees neither drops off screen. The sin bump is 0 at the endpoints,
+    // so start/end framing is untouched.
+    const rFrom = _spread.subVectors(tr.fromTarget, _target).length();
+    const rTo = _spread.subVectors(_anchor, _target).length();
+    const required =
+      (Math.max(rFrom, rTo) * 1.3) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    dist = Math.max(dist, required * Math.pow(Math.sin(Math.PI * p), 0.7));
     camera.position.copy(_target).addScaledVector(_dir, dist);
+    camera.lookAt(_target); // controls are disabled mid-transition, so aim explicitly
     controls.target.copy(_target);
     if (tr.t >= tr.dur) {
       state.transition = null;

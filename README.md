@@ -3,7 +3,7 @@
 An educational WebGL (Three.js) simulation making one point viscerally clear:
 **nothing in the universe stands still — "still" is just a choice of reference frame.**
 
-Users step outward through five nested reference frames, each with its own
+Users step outward through six nested reference frames, each with its own
 timescale slider, with smooth animated camera transitions between them:
 
 | Stage | Frame | What moves | Default timescale |
@@ -12,7 +12,8 @@ timescale slider, with smooth animated camera transitions between them:
 | 2 | Sun | Earth sweeps around the Sun at 30 km/s, Moon in tow | 8 days/sec |
 | 3 | Sun | All eight planets, periods in true ratio | 3 months/sec |
 | 4 | Milky Way | The Sun orbits the galactic center; planets trace helices behind it | 4 years/sec |
-| 5 | CMB | Milky Way + Andromeda fall toward each other (merger ~4.5 Gyr) while the Local Group streams toward the Great Attractor | 40 Myr/sec |
+| 5 | Local Group | The whole Milky Way spins (~230 Myr/rev) while drifting along its trajectory; a spark marks the Sun's place | 20 Myr/sec |
+| 6 | CMB | Milky Way + Andromeda fall toward each other (merger ~4.5 Gyr) while the Local Group streams toward the Great Attractor | 40 Myr/sec |
 
 ## Run it
 
