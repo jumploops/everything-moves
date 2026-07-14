@@ -6,6 +6,10 @@ import { glowTexture, starTexture, planetTexture, ringTexture } from './textures
 const _v = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 const _up = new THREE.Vector3(0, 1, 0);
+const _moonIncl = new THREE.Quaternion().setFromEuler(
+  new THREE.Euler(THREE.MathUtils.degToRad(MOON.incline), 0, 0)
+);
+const EARTH = PLANETS.find((p) => p.earth);
 
 export function orbitPos(radius, periodYears, tYears, phase, out) {
   const a = phase + (TWO_PI * tYears) / periodYears;
@@ -386,6 +390,11 @@ export class Universe {
     this._reg('helix', this.sunTrail.line);
     this.milkyWay.add(this.sunTrail.line);
 
+    // heliocentric moon path for stage 2 — the always-convex weave
+    this.moonPathTrail = new Trail(0xe8ecf5, 480, 0.85, 1.0);
+    this._reg('moonPath', this.moonPathTrail.line);
+    this.solar.add(this.moonPathTrail.line);
+
     // --- Local Group (stage 5) ---
     this.andromeda = new THREE.Group();
     const andPoints = makeGalaxy({
@@ -525,7 +534,10 @@ export class Universe {
   }
 
   update(state) {
-    const { tYears, tMyr, solarScale, meshComp, sunComp, helixVisible } = state;
+    const {
+      tYears, tMyr, solarScale, meshComp, sunComp, helixVisible,
+      moonPhase, moonScale, moonRate, moonPathVisible,
+    } = state;
 
     // solar system position on its galactic orbit + internal scale
     sunGalacticPos(tYears, _v);
@@ -546,10 +558,28 @@ export class Universe {
     }
     this.earthTiltGroup.scale.setScalar(meshComp);
     this.earthMesh.rotation.y = TWO_PI * tYears * 365.25;
-    orbitPos(MOON.orbit, MOON.period, tYears, 0, _v);
-    this.moonMesh.position.copy(_v);
+    // moon runs on an accumulated phase (its rate is stage-dependent); the
+    // orbit group scales while the mesh counter-scales to keep its world size
+    this.moonOrbitGroup.scale.setScalar(moonScale);
+    this.moonMesh.scale.setScalar(1 / moonScale);
+    this.moonMesh.position.set(
+      Math.cos(moonPhase) * MOON.orbit,
+      0,
+      -Math.sin(moonPhase) * MOON.orbit
+    );
     // tidally locked: same face toward Earth
-    this.moonMesh.rotation.y = (TWO_PI * tYears) / MOON.period;
+    this.moonMesh.rotation.y = moonPhase;
+
+    if (moonPathVisible) {
+      const wMoon = (TWO_PI / MOON.period) * moonRate;
+      const aMoon = MOON.orbit * moonScale;
+      this.moonPathTrail.update(tYears, (t, out) => {
+        const ph = moonPhase - wMoon * (tYears - t);
+        _v2.set(Math.cos(ph) * aMoon, 0, -Math.sin(ph) * aMoon).applyQuaternion(_moonIncl);
+        orbitPos(EARTH.orbit, EARTH.period, t, 0, out);
+        out.add(_v2);
+      });
+    }
 
     // disk spin: compressed-time term for stage 4, real ~230 Myr/rev term for
     // the whole-galaxy and Local Group stages

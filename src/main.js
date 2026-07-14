@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
-import { STAGES, FADES, LABEL_FADES, SOLAR_SCALE, MESH_COMP, SUN_COMP } from './config.js';
+import {
+  STAGES, FADES, LABEL_FADES, SOLAR_SCALE, MESH_COMP, SUN_COMP,
+  MOON, MOON_SCALE, MOON_RATE, TWO_PI,
+} from './config.js';
 import { Universe } from './universe.js';
 import { initUI, sliderToValue, valueToSlider } from './ui.js';
 
@@ -48,9 +51,13 @@ const state = {
   solarScale: 1,
   meshComp: 1,
   sunComp: 1,
+  moonScale: 1,
+  moonRate: 1,
+  moonPhase: 0, // accumulated so stage-dependent rate changes stay continuous
   planetVis: 1, // stage-4 speed-based fade of planets/helix
   transition: null,
 };
+let prevTYears = 0;
 for (const k in FADES) state.fades[k] = FADES[k][0];
 for (const k in LABEL_FADES) state.labelFades[k] = LABEL_FADES[k][0];
 
@@ -125,7 +132,11 @@ const ui = initUI({
   },
   onReset: () => {
     if (STAGES[state.stage].clock === 'myr') state.tMyr = 0;
-    else state.tYears = 0;
+    else {
+      state.tYears = 0;
+      state.moonPhase = 0;
+      prevTYears = 0;
+    }
   },
   onBegin: () => {
     state.paused = false;
@@ -168,6 +179,13 @@ function frame() {
   state.solarScale = logLerp(state.solarScale, SOLAR_SCALE[s], k);
   state.meshComp = logLerp(state.meshComp, MESH_COMP[s], k);
   state.sunComp = logLerp(state.sunComp, SUN_COMP[s], k);
+  state.moonScale = logLerp(state.moonScale, MOON_SCALE[s], k);
+  state.moonRate = logLerp(state.moonRate, MOON_RATE[s], k);
+
+  // advance the moon's accumulated phase by however much tYears moved
+  const dTY = Math.max(state.tYears - prevTYears, 0);
+  state.moonPhase += ((TWO_PI * dTY) / MOON.period) * state.moonRate;
+  prevTYears = state.tYears;
   for (const key in FADES) state.fades[key] = expLerp(state.fades[key], FADES[key][s], k);
   for (const key in LABEL_FADES)
     state.labelFades[key] = expLerp(state.labelFades[key], LABEL_FADES[key][s], k);
@@ -180,6 +198,10 @@ function frame() {
     meshComp: state.meshComp,
     sunComp: state.sunComp,
     helixVisible: state.fades.helix > 0.01,
+    moonPhase: state.moonPhase,
+    moonScale: state.moonScale,
+    moonRate: state.moonRate,
+    moonPathVisible: state.fades.moonPath > 0.01,
   });
 
   // apply fades (planet/helix additionally modulated by speed in stage 4)
@@ -243,6 +265,10 @@ uni.update({
   meshComp: 1,
   sunComp: 1,
   helixVisible: false,
+  moonPhase: 0,
+  moonScale: 1,
+  moonRate: 1,
+  moonPathVisible: false,
 });
 setStage(0, true);
 ui.setPaused(true);

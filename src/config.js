@@ -21,6 +21,15 @@ export const PLANETS = [
 export const MOON = { radius: 0.32, orbit: 7, period: 27.322 / 365.25, incline: 5.1 };
 export const SUN = { radius: 5 };
 
+// Stage-2 moon compression. The Moon's heliocentric path is convex only when
+// a·ω² < R·Ω² (orbit radius × angular-rate² vs. Earth's around the Sun). With
+// the orbit enlarged for visibility, keeping the true 13.4 laps/year would
+// force retrograde loops that don't exist — so stage 2 shrinks the orbit to
+// 3 units and slows the Moon to ~4 laps/year (a·ω²/R·Ω² = 0.8 < 1, close in
+// character to the real 0.46). Stage 1 keeps the true rate.
+export const MOON_SCALE = [1, 3 / 7, 3 / 7, 3 / 7, 3 / 7, 3 / 7];
+export const MOON_RATE = [1, 0.299, 0.299, 0.299, 0.299, 0.299];
+
 // Sun's orbit around the galactic center. Real period ≈ 230 Myr; the sim uses a
 // compressed "visualization period" so the helical motion of the planets is
 // visible at human-friendly timescales (documented in the stage 4 caveat).
@@ -70,14 +79,14 @@ export const STAGES = [
     short: 'Earth ⟲ Sun',
     kicker: 'Stage 2 of 6 · relative to the Sun',
     title: 'Earth orbits the Sun',
-    body: 'Step back, and the “still” Earth of stage 1 is sweeping through space at 30 km/s, dragging the Moon along with it. One full lap — 940 million km — takes a year.',
+    body: 'Step back, and the “still” Earth of stage 1 is sweeping through space at 30 km/s, dragging the Moon along with it. Watch the Moon\'s silver path: it weaves across Earth\'s orbit but always bends toward the Sun — it never loops backward. The Sun pulls the Moon about twice as hard as Earth does, so in a real sense the Moon orbits the Sun, with Earth shepherding it.',
     facts: [
-      'Orbital speed: 29.8 km/s (107,000 km/h)',
-      'Distance to the Sun: 1 AU = 149.6 million km',
-      'One orbit = 365.25 days; the tilt of 23.4° gives us seasons',
-      'The Moon\'s path around the Sun is always convex — it never loops backward',
+      'Orbital speed: 29.8 km/s; one lap = 365.25 days',
+      'The Sun\'s pull on the Moon is ~2.2× stronger than Earth\'s',
+      'The Moon\'s path around the Sun is everywhere convex — no loops, no backward curls',
+      'The Moon crosses Earth\'s orbit twice a month — inside, then outside',
     ],
-    caveat: 'The Sun and Earth are enlarged and the orbit compressed — the real Sun would be a small bright disk from here.',
+    caveat: 'To make its shape visible, the Moon\'s orbit is enlarged and slowed here (≈4 laps/year instead of 13.4). At true scale the weave would be thinner than the orbit line itself — but the shape is right: always falling around the Sun, never curving back toward Earth.',
     anchor: 'sun',
     camera: { dist: 175, polar: 50, azim: 55, min: 30, max: 2000 },
     clock: 'years',
@@ -162,6 +171,7 @@ export const STAGES = [
 export const FADES = {
   moon:            [1, 1, 0.55, 0, 0, 0],
   moonOrbit:       [1, 0.3, 0, 0, 0, 0],
+  moonPath:        [0, 1, 0, 0, 0, 0],
   earthOrbit:      [0, 1, 1, 0, 0, 0],
   otherOrbits:     [0, 0.08, 1, 0, 0, 0],
   planets:         [1, 1, 1, 1, 0, 0],

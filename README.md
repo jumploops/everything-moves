@@ -9,7 +9,7 @@ timescale slider, with smooth animated camera transitions between them:
 | Stage | Frame | What moves | Default timescale |
 |---|---|---|---|
 | 1 | Earth | The Moon orbits Earth (27.3 d); Earth spins | 12 hours/sec |
-| 2 | Sun | Earth sweeps around the Sun at 30 km/s, Moon in tow | 8 days/sec |
+| 2 | Sun | Earth sweeps around the Sun at 30 km/s; the Moon's heliocentric path is drawn live — always convex toward the Sun, never looping | 8 days/sec |
 | 3 | Sun | All eight planets, periods in true ratio | 3 months/sec |
 | 4 | Milky Way | The Sun orbits the galactic center; planets trace helices behind it | 4 years/sec |
 | 5 | Local Group | The whole Milky Way spins (~230 Myr/rev) while drifting along its trajectory; a spark marks the Sun's place | 20 Myr/sec |
@@ -39,6 +39,13 @@ Each stage remembers its own slider setting (logarithmic range).
 - In stage 4, above ~150 years/sec the planets deliberately fade into the Sun's
   point of light — their orbital motion would alias at those frame rates, and at
   galactic scale the solar system *is* a point of light.
+- In stage 2 the Moon's orbit is shrunk and slowed to ~4 laps/year: the Moon's
+  heliocentric path is convex only when `a·ω² < R·Ω²`, and with the orbit
+  enlarged for visibility, the true 13.4 laps/year would force retrograde loops
+  that don't exist in reality. The compromise keeps the path's true character
+  (the sim runs at 0.8 of the convexity limit; reality is at 0.46). Stage 1
+  keeps the true 27.3-day rate; the Moon's phase accumulates continuously so
+  the rate change is seamless across the transition.
 
 ## Architecture
 
