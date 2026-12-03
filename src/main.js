@@ -40,26 +40,28 @@ window.addEventListener('resize', () => {
 const uni = new Universe(scene);
 
 // ---------- state ----------
+const START_STAGE = 3; // Sun ⟲ Galaxy
+
 const state = {
-  stage: 0,
+  stage: START_STAGE,
   tYears: 0,
   tMyr: 0,
   paused: true, // starts paused behind the intro overlay
   sliderX: STAGES.map((s, i) => valueToSlider(i, s.time.def)),
   fades: {},
   labelFades: {},
-  solarScale: 1,
-  meshComp: 1,
-  sunComp: 1,
-  moonScale: 1,
-  moonRate: 1,
+  solarScale: SOLAR_SCALE[START_STAGE],
+  meshComp: MESH_COMP[START_STAGE],
+  sunComp: SUN_COMP[START_STAGE],
+  moonScale: MOON_SCALE[START_STAGE],
+  moonRate: MOON_RATE[START_STAGE],
   moonPhase: 0, // accumulated so stage-dependent rate changes stay continuous
   planetVis: 1, // stage-4 speed-based fade of planets/helix
   transition: null,
 };
 let prevTYears = 0;
-for (const k in FADES) state.fades[k] = FADES[k][0];
-for (const k in LABEL_FADES) state.labelFades[k] = LABEL_FADES[k][0];
+for (const k in FADES) state.fades[k] = FADES[k][START_STAGE];
+for (const k in LABEL_FADES) state.labelFades[k] = LABEL_FADES[k][START_STAGE];
 
 const anchorObj = (i) => uni.anchors[STAGES[i].anchor];
 const speedValue = () => sliderToValue(state.stage, state.sliderX[state.stage]);
@@ -261,16 +263,16 @@ function frame() {
 uni.update({
   tYears: 0,
   tMyr: 0,
-  solarScale: 1,
-  meshComp: 1,
-  sunComp: 1,
-  helixVisible: false,
+  solarScale: state.solarScale,
+  meshComp: state.meshComp,
+  sunComp: state.sunComp,
+  helixVisible: state.fades.helix > 0.01,
   moonPhase: 0,
-  moonScale: 1,
-  moonRate: 1,
+  moonScale: state.moonScale,
+  moonRate: state.moonRate,
   moonPathVisible: false,
 });
-setStage(0, true);
+setStage(START_STAGE, true);
 ui.setPaused(true);
 frame();
 
